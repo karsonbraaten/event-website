@@ -1,0 +1,44 @@
+[
+  {
+    "title": "The Future of AI in Software Development",
+    "speakers": ["Dr. Evelyn Reed"],
+    "category": ["AI", "Future Tech"],
+    "duration": 60,
+    "description": "An in-depth look at how artificial intelligence is reshaping the landscape of software engineering, from automated coding to intelligent testing."
+  },
+  {
+    "title": "Mastering Modern CSS Layouts",
+    "speakers": ["David Lee"],
+    "category": ["CSS", "Frontend"],
+    "duration": 60,
+    "description": "Forget floats and legacy grid systems. This talk explores the power of Flexbox and CSS Grid to create complex, responsive layouts with ease."
+  },
+  {
+    "title": "Building Scalable APIs with Node.js and GraphQL",
+    "speakers": ["Maria Garcia", "Tom Chen"],
+    "category": ["Node.js", "API", "GraphQL"],
+    "duration": 60,
+    "description": "Learn how to build high-performance, scalable, and flexible APIs using Node.js and GraphQL, moving beyond traditional REST architectures."
+  },
+  {
+    "title": "A Practical Guide to WebAssembly",
+    "speakers": ["Ben Carter"],
+    "category": ["WebAssembly", "Performance"],
+    "duration": 60,
+    "description": "This session demystifies WebAssembly, showing you how to run high-performance code in the browser and its potential to revolutionize web applications."
+  },
+  {
+    "title": "The Art of Secure Application Design",
+    "speakers": ["Aisha Khan"],
+    "category": ["Security"],
+    "duration": 60,
+    "description": "An essential guide for developers on the principles of secure coding, common vulnerabilities, and how to build applications that are resilient to attacks."
+  },
+  {
+    "title": "Interactive Data Visualization with D3.js",
+    "speakers": ["Leo Kim", "Grace Hopper"],
+    "category": ["JavaScript", "Data Viz", "D3.js"],
+    "duration": 60,
+    "description": "Bring your data to life. This talk covers the fundamentals of D3.js for creating beautiful, interactive, and insightful data visualizations on the web."
+  }
+]
