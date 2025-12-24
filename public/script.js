@@ -2,41 +2,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const scheduleContainer = document.getElementById('schedule');
   const searchInput = document.getElementById('searchInput');
   let allTalks = [];
+  let processedTalks = [];
 
   const formatTime = (date) => {
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
   };
 
-  const renderSchedule = (filter = '') => {
-    scheduleContainer.innerHTML = ''; // Clear existing schedule
-    let currentTime = new Date();
-    currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+  const createScheduleItemHTML = (item) => {
+    let itemClass = 'schedule-item';
+    let detailsHTML = '';
 
-    const createScheduleItem = (item) => {
-      const itemDiv = document.createElement('div');
-      itemDiv.classList.add('schedule-item');
-
-      // Check if it's a break
-      if (item.isBreak) {
-        itemDiv.classList.add('break');
-        itemDiv.innerHTML = `
-          <div class="time">${item.startTime} - ${item.endTime}</div>
-          <div class="details"><h2>${item.title}</h2></div>
-        `;
-        scheduleContainer.appendChild(itemDiv);
-        return;
-      }
-
-      // Check for search filter
-      const lowerCaseFilter = filter.toLowerCase();
-      const matchesCategory = item.category.some(cat => cat.toLowerCase().includes(lowerCaseFilter));
-
-      if (filter && !matchesCategory) {
-        itemDiv.classList.add('hidden');
-      }
-
-      itemDiv.innerHTML = `
-        <div class="time">${item.startTime} - ${item.endTime}</div>
+    if (item.isBreak) {
+      itemClass += ' break';
+      detailsHTML = `<div class="details"><h2>${item.title}</h2></div>`;
+    } else {
+      detailsHTML = `
         <div class="details">
           <h2>${item.title}</h2>
           <p class="speakers">By: ${item.speakers.join(', ')}</p>
@@ -46,47 +26,89 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
       `;
-      scheduleContainer.appendChild(itemDiv);
-    };
+    }
 
-    let lunchInserted = false;
-    allTalks.forEach((talk, index) => {
-      // Insert lunch break after the 3rd talk
-      if (index === 3 && !lunchInserted) {
-        const lunchStartTime = new Date(currentTime.getTime());
-        currentTime.setMinutes(currentTime.getMinutes() + 60); // 1-hour lunch
-        const lunchEndTime = new Date(currentTime.getTime());
-
-        createScheduleItem({
-          isBreak: true,
-          title: 'Lunch Break',
-          startTime: formatTime(lunchStartTime),
-          endTime: formatTime(lunchEndTime)
-        });
-        lunchInserted = true;
-      }
-      
-      const talkStartTime = new Date(currentTime.getTime());
-      currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
-      const talkEndTime = new Date(currentTime.getTime());
-
-      createScheduleItem({
-        ...talk,
-        startTime: formatTime(talkStartTime),
-        endTime: formatTime(talkEndTime)
-      });
-
-      // Add transition time if it's not the last talk
-      if (index < allTalks.length - 1) {
-          currentTime.setMinutes(currentTime.getMinutes() + 10); // 10 min transition
-      }
-    });
+    return `
+      <div class="${itemClass}">
+        <div class="time">${item.startTime} - ${item.endTime}</div>
+        ${detailsHTML}
+      </div>
+    `;
   };
+
+  const renderSchedule = (filter = '') => {
+    scheduleContainer.innerHTML = '';
+
+    if (processedTalks.length === 0) {
+      scheduleContainer.innerHTML = '<p class="loading">Loading schedule...</p>';
+      return;
+    }
+
+    const lowerCaseFilter = filter.toLowerCase();
+    const filteredTalks = processedTalks.filter(item => {
+      if (filter === '') return true;
+      if (item.isBreak) {
+        return item.title.toLowerCase().includes(lowerCaseFilter);
+      }
+      const matchesTitle = item.title.toLowerCase().includes(lowerCaseFilter);
+      const matchesSpeakers = item.speakers.some(speaker => speaker.toLowerCase().includes(lowerCaseFilter));
+      const matchesCategory = item.category.some(cat => cat.toLowerCase().includes(lowerCaseFilter));
+      return matchesTitle || matchesSpeakers || matchesCategory;
+    });
+
+    if (filteredTalks.length === 0) {
+      scheduleContainer.innerHTML = '<p class="no-results">No talks found matching your filter.</p>';
+      return;
+    }
+
+    let scheduleHTML = '';
+    filteredTalks.forEach(item => {
+      scheduleHTML += createScheduleItemHTML(item);
+    });
+    scheduleContainer.innerHTML = scheduleHTML;
+  };
+
+  // Initial render to show loading message
+  renderSchedule();
 
   fetch('/api/schedule')
     .then(response => response.json())
     .then(data => {
       allTalks = data;
+      let currentTime = new Date();
+      currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+      let lunchInserted = false;
+      allTalks.forEach((talk, index) => {
+        if (index === 3 && !lunchInserted) {
+          const lunchStartTime = new Date(currentTime.getTime());
+          currentTime.setMinutes(currentTime.getMinutes() + 60); // 1-hour lunch
+          const lunchEndTime = new Date(currentTime.getTime());
+
+          processedTalks.push({
+            isBreak: true,
+            title: 'Lunch Break',
+            startTime: formatTime(lunchStartTime),
+            endTime: formatTime(lunchEndTime)
+          });
+          lunchInserted = true;
+        }
+        
+        const talkStartTime = new Date(currentTime.getTime());
+        currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+        const talkEndTime = new Date(currentTime.getTime());
+
+        processedTalks.push({
+          ...talk,
+          startTime: formatTime(talkStartTime),
+          endTime: formatTime(talkEndTime)
+        });
+
+        if (index < allTalks.length - 1) {
+            currentTime.setMinutes(currentTime.getMinutes() + 10); // 10 min transition
+        }
+      });
+      // Re-render with the processed data
       renderSchedule();
     })
     .catch(error => {
