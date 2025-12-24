@@ -68,6 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
     scheduleContainer.innerHTML = scheduleHTML;
   };
 
+  const clearSearchBtn = document.getElementById('clearSearchBtn');
+
   // Initial render to show loading message
   renderSchedule();
 
@@ -117,6 +119,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
   searchInput.addEventListener('input', (e) => {
-    renderSchedule(e.target.value);
+    const filter = e.target.value;
+    renderSchedule(filter);
+    if (filter) {
+      clearSearchBtn.classList.add('show');
+    } else {
+      clearSearchBtn.classList.remove('show');
+    }
+  });
+
+  clearSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    renderSchedule('');
+    clearSearchBtn.classList.remove('show');
+    searchInput.focus(); // Keep focus on the input for better UX
   });
 });
